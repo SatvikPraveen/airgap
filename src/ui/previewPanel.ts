@@ -10,6 +10,8 @@ import type { PreviewOutput } from './state';
 export interface PreviewView {
   quality: number;
   pixelCount: number;
+  /** Bit depth of the source, which bounds how long the measured sentence can get. */
+  sourceBitDepth: number;
   preview: PreviewOutput | null;
   /** The preview shown is for the current settings (not left over from a previous one). */
   fresh: boolean;
@@ -29,6 +31,17 @@ export function previewSummary(p: PreviewOutput, pixelCount: number): string {
   if (v.identical) return `Quality ${p.quality}: ${size}, and every pixel is identical at ${v.bitDepth}-bit.`;
   if (v.differingVisiblePixels === 0) return `Quality ${p.quality}: ${size}; every visible pixel is identical, ${v.differingPixels.toLocaleString()} fully transparent pixel(s) lose the colour under alpha 0.`;
   return `Quality ${p.quality}: ${size}; ${v.differingVisiblePixels.toLocaleString()} of ${pixelCount.toLocaleString()} pixels change, max per-channel difference ${v.maxChannelDiff} at ${v.bitDepth}-bit.`;
+}
+
+/**
+ * The longest sentence `previewSummary` writes for this quality and pixel count: the most
+ * digits each measured number can have. Laid out invisibly under the status line, it keeps
+ * room for the result, so the line does not grow (and push Convert down) when a preview lands.
+ */
+export function previewSummaryBound(quality: number, pixelCount: number, sourceBitDepth: number): string {
+  const n = pixelCount.toLocaleString();
+  const deep = sourceBitDepth > 8;
+  return `Quality ${quality}: 999.9 KB; ${n} of ${n} pixels change, max per-channel difference ${deep ? 65535 : 255} at ${deep ? 16 : 8}-bit.`;
 }
 
 /** The compare view is rebuilt only when the preview it shows changes (the heat map is a canvas). */
@@ -55,7 +68,11 @@ export function renderPreview(view: PreviewView): HTMLElement {
     stat.append(h('span', { class: 'preview-status' }, 'Measuring what these settings produce…'));
   }
   root.append(h('p', { class: 'hint preview-note' }, 'The preview is the real encode at these settings, decoded again and compared: Convert produces exactly this file.'));
-  root.append(stat);
+  const statCell = h('div', { class: 'preview-stat-cell' }, stat);
+  if (!view.onDemand) {
+    statCell.append(h('div', { class: 'preview-stat preview-stat-sizer', 'aria-hidden': 'true' }, h('span', { class: 'preview-summary' }, previewSummaryBound(view.quality, view.pixelCount, view.sourceBitDepth))));
+  }
+  root.append(statCell);
 
   if (view.preview) {
     const p = view.preview;
