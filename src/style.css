@@ -385,6 +385,13 @@ input[type="range"] {
   max-width: 460px;
 }
 
+/* Fill the column up to 460px, and never widen it: a long option label no longer
+   pushes the page wider than a phone screen. */
+select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
 select {
   padding: 8px 12px;
   border: 1px solid var(--line-strong);
