@@ -17,8 +17,11 @@ test suites, which run in Chromium, Firefox and WebKit.
 - Fix: on a lossy target, the live preview's "Show changed pixels" row no
   longer pushes Convert down when the preview lands. A press that straddled
   that shift released beside the button, so nothing converted. The preview
-  box keeps the row's space while a preview is pending. On narrow screens
-  the measured line can still wrap one line longer than the placeholder.
+  box keeps the row's space while a preview is pending, and room for the
+  longest result sentence, so a sentence that wraps on a narrow screen does
+  not push Convert down either.
+- Fix: on a phone the page no longer scrolls sideways. The target dropdown
+  fits its column; a selected label too long for it ends in an ellipsis.
 
 ## 0.3.0 (2026-10-11)
 

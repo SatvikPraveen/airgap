@@ -133,3 +133,17 @@ test('pasting an image file from the clipboard loads it', async ({ page, browser
   await expect(page.getByTestId('source-facts')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-fact="file"]')).toContainText('pasted.png');
 });
+
+test('no sideways page scroll on a 390 px wide screen, before and after loading and converting', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(await overflow(), 'empty page').toBeLessThanOrEqual(0);
+  await pickFixture(page, 'exif-gps.jpg');
+  // The longest target label (JPEG XL reversible JPEG recompression) is selectable for a JPEG source.
+  await selectTarget(page, 'jxl-jpeg');
+  expect(await overflow(), 'longest target selected').toBeLessThanOrEqual(0);
+  await selectTarget(page, 'jpeg');
+  const { bytes } = await convertAndDownload(page);
+  expect(bytes.length).toBeGreaterThan(0);
+  expect(await overflow(), 'lossy target with preview and result').toBeLessThanOrEqual(0);
+});

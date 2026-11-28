@@ -628,6 +628,7 @@ export function mountApp(root: HTMLElement): AppHandle {
       renderPreview({
         quality: state.quality,
         pixelCount: state.preview ? state.preview.width * state.preview.height : src.info.width * src.info.height,
+        sourceBitDepth: src.info.metadata.bitDepth,
         preview: state.preview,
         fresh: state.preview?.key === key,
         busy: state.previewBusy,

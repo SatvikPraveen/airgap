@@ -385,6 +385,13 @@ input[type="range"] {
   max-width: 460px;
 }
 
+/* Fill the column up to 460px, and never widen it: a long option label no longer
+   pushes the page wider than a phone screen. */
+select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+
 select {
   padding: 8px 12px;
   border: 1px solid var(--line-strong);
@@ -855,6 +862,20 @@ table.tags tr.fate-removed td:last-child {
 
 .preview-compare {
   transition: opacity 120ms ease-out;
+}
+
+/* The status line shares its cell with an invisible copy of the longest result sentence,
+   so the line does not grow when the result lands, at any width. */
+.preview-stat-cell {
+  display: grid;
+}
+
+.preview-stat-cell > * {
+  grid-area: 1 / 1;
+}
+
+.preview-stat-sizer {
+  visibility: hidden;
 }
 
 /* The toggle row's space while a preview is pending, so Convert does not move when it lands. */

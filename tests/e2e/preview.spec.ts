@@ -128,41 +128,45 @@ test('a preview landing after Convert does not reset the result compare view', a
   await expect(page.getByTestId('compare-img-source')).toBeVisible();
 });
 
-test('Convert does not move when the preview and its "Show changed pixels" row land', async ({ page }) => {
-  await pickFixture(page, 'rgb8.png');
-  // On every DOM change and every animation frame from here on: where Convert is, once it is
-  // enabled (the target's encoder is verified, so the controls above it are final), and the
-  // state of the preview. Reading the box after a mutation forces layout, so it is current.
-  await page.evaluate(() => {
-    const w = window as unknown as { __samples: { y: number; pending: boolean; reserveFocusable: boolean }[] };
-    w.__samples = [];
-    const sample = (): void => {
-      const convert = document.querySelector<HTMLButtonElement>('[data-testid="convert"]')!;
-      const stat = document.querySelector<HTMLElement>('[data-testid="preview-stat"]');
-      if (!convert.disabled && stat) {
-        const reserve = document.querySelector<HTMLElement>('[data-testid="preview-compare-reserve"]');
-        w.__samples.push({
-          y: convert.getBoundingClientRect().top + window.scrollY,
-          pending: stat.dataset['fresh'] !== 'true',
-          reserveFocusable: !!reserve && (getComputedStyle(reserve).visibility !== 'hidden' || reserve.querySelector('button')!.tabIndex >= 0),
-        });
-      }
-    };
-    new MutationObserver(sample).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
-    const tick = (): void => {
-      sample();
-      requestAnimationFrame(tick);
-    };
-    tick();
+// At 390 px the measured sentence wraps over more lines than "Measuring what these settings produce…".
+for (const viewport of [null, { width: 390, height: 844 }]) {
+  test(`Convert does not move when the preview and its "Show changed pixels" row land${viewport ? ` (${viewport.width} px wide)` : ''}`, async ({ page }) => {
+    if (viewport) await page.setViewportSize(viewport);
+    await pickFixture(page, 'rgb8.png');
+    // On every DOM change and every animation frame from here on: where Convert is, once it is
+    // enabled (the target's encoder is verified, so the controls above it are final), and the
+    // state of the preview. Reading the box after a mutation forces layout, so it is current.
+    await page.evaluate(() => {
+      const w = window as unknown as { __samples: { y: number; pending: boolean; reserveFocusable: boolean }[] };
+      w.__samples = [];
+      const sample = (): void => {
+        const convert = document.querySelector<HTMLButtonElement>('[data-testid="convert"]')!;
+        const stat = document.querySelector<HTMLElement>('[data-testid="preview-stat"]');
+        if (!convert.disabled && stat) {
+          const reserve = document.querySelector<HTMLElement>('[data-testid="preview-compare-reserve"]');
+          w.__samples.push({
+            y: convert.getBoundingClientRect().top + window.scrollY,
+            pending: stat.dataset['fresh'] !== 'true',
+            reserveFocusable: !!reserve && (getComputedStyle(reserve).visibility !== 'hidden' || reserve.querySelector('button')!.tabIndex >= 0),
+          });
+        }
+      };
+      new MutationObserver(sample).observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+      const tick = (): void => {
+        sample();
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    await selectTarget(page, 'jpeg');
+    await expect(page.locator('[data-testid="preview-stat"][data-busy="false"][data-fresh="true"]')).toHaveCount(1, { timeout: 60_000 });
+    await expect(page.getByTestId('preview-compare-toggle')).toBeVisible();
+    await expect(page.getByTestId('preview-compare-reserve')).toHaveCount(0);
+    const read = () => page.evaluate(() => (window as unknown as { __samples: { y: number; pending: boolean; reserveFocusable: boolean }[] }).__samples);
+    await expect.poll(async () => (await read()).some((s) => !s.pending), { message: 'sampled after the preview landed' }).toBe(true);
+    const samples = await read();
+    expect(samples.some((s) => s.pending), 'sampled while the preview was still pending').toBe(true);
+    expect(samples.filter((s) => s.reserveFocusable)).toEqual([]);
+    expect(new Set(samples.map((s) => s.y)).size, `Convert positions: ${[...new Set(samples.map((s) => s.y))].join(', ')}`).toBe(1);
   });
-  await selectTarget(page, 'jpeg');
-  await expect(page.locator('[data-testid="preview-stat"][data-busy="false"][data-fresh="true"]')).toHaveCount(1, { timeout: 60_000 });
-  await expect(page.getByTestId('preview-compare-toggle')).toBeVisible();
-  await expect(page.getByTestId('preview-compare-reserve')).toHaveCount(0);
-  const read = () => page.evaluate(() => (window as unknown as { __samples: { y: number; pending: boolean; reserveFocusable: boolean }[] }).__samples);
-  await expect.poll(async () => (await read()).some((s) => !s.pending), { message: 'sampled after the preview landed' }).toBe(true);
-  const samples = await read();
-  expect(samples.some((s) => s.pending), 'sampled while the preview was still pending').toBe(true);
-  expect(samples.filter((s) => s.reserveFocusable)).toEqual([]);
-  expect(new Set(samples.map((s) => s.y)).size, `Convert positions: ${[...new Set(samples.map((s) => s.y))].join(', ')}`).toBe(1);
-});
+}
