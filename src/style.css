@@ -857,6 +857,11 @@ table.tags tr.fate-removed td:last-child {
   transition: opacity 120ms ease-out;
 }
 
+/* The toggle row's space while a preview is pending, so Convert does not move when it lands. */
+.preview-reserve {
+  visibility: hidden;
+}
+
 /* ---- batch mode ---------------------------------------------------------- */
 
 table.queue {

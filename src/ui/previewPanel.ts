@@ -77,6 +77,17 @@ export function renderPreview(view: PreviewView): HTMLElement {
       host.append(cachedCompare.el);
       root.append(host);
     }
+  } else if (!view.onDemand) {
+    // A preview is on its way (or the last one failed and the next may land): keep the
+    // toggle row's space so its arrival does not push Convert down under the pointer.
+    // `visibility: hidden` keeps it out of the tab order and the accessibility tree.
+    root.append(
+      h(
+        'div',
+        { class: 'inline preview-reserve', 'data-testid': 'preview-compare-reserve', 'aria-hidden': 'true' },
+        h('button', { class: 'button secondary small', type: 'button', tabindex: '-1', disabled: true }, 'Show changed pixels'),
+      ),
+    );
   }
   return root;
 }
