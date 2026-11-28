@@ -14,10 +14,11 @@ test suites, which run in Chromium, Firefox and WebKit.
   README's engine table; on macOS WebKit, `createImageBitmap` mishandles
   `premultiplyAlpha: 'none'`, so the HEIC and canvas decoders no longer ask
   for it.
-- Fix: on a lossy target, Convert no longer moves down when the live
-  preview lands. A press that straddled that shift released beside the
-  button, so nothing converted. The preview box keeps the "Show changed
-  pixels" row's space while a preview is pending.
+- Fix: on a lossy target, the live preview's "Show changed pixels" row no
+  longer pushes Convert down when the preview lands. A press that straddled
+  that shift released beside the button, so nothing converted. The preview
+  box keeps the row's space while a preview is pending. On narrow screens
+  the measured line can still wrap one line longer than the placeholder.
 
 ## 0.3.0 (2026-10-11)
 
