@@ -3,7 +3,7 @@
  * it) and the compare view (source / output / changed-pixel heat map / wipe).
  */
 import { expect, test } from '@playwright/test';
-import { openApp, pickFixture, selectTarget } from './helpers';
+import { openApp, pickFixture, selectTarget, waitForPreview } from './helpers';
 
 test.beforeEach(async ({ page }) => {
   await openApp(page);
@@ -58,6 +58,7 @@ test('no inspector for a source without metadata', async ({ page }) => {
 test('compare view: lossy JPEG shows a heat map of changed pixels; a lossless PNG has none', async ({ page }) => {
   await pickFixture(page, 'rgb8.png');
   await selectTarget(page, 'jpeg');
+  await waitForPreview(page);
   await page.getByTestId('convert').click();
   await expect(page.getByTestId('verification')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('verification')).toHaveAttribute('data-identical', 'false');

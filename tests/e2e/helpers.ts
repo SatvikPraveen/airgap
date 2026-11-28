@@ -58,8 +58,21 @@ export async function selectTarget(page: Page, key: string): Promise<void> {
   await expect(page.getByTestId('target-note')).toContainText(/^Encoder /, { timeout: 60_000 });
 }
 
+/**
+ * Waits for the live quality preview of the current settings to land (lossy targets only).
+ * The preview starts after a debounce, and when it lands it adds the "Show changed pixels"
+ * row above Convert, which moves the button. A click racing that layout shift presses on
+ * the button and releases beside it, so no click event fires and nothing converts.
+ */
+export async function waitForPreview(page: Page): Promise<void> {
+  const stat = page.getByTestId('preview-stat');
+  if ((await stat.count()) === 0 || (await page.getByTestId('preview-run').count()) > 0) return;
+  await expect(page.locator('[data-testid="preview-stat"][data-busy="false"]:is([data-fresh="true"], :has(.preview-error))')).toHaveCount(1, { timeout: 60_000 });
+}
+
 export async function convertAndDownload(page: Page): Promise<{ bytes: Buffer; download: Download }> {
   await expect(page.getByTestId('convert')).toBeEnabled({ timeout: 60_000 });
+  await waitForPreview(page);
   await page.getByTestId('convert').click();
   await expect(page.getByTestId('verification')).toBeVisible({ timeout: 60_000 });
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('download').click()]);
