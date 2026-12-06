@@ -14,6 +14,10 @@ test suites, which run in Chromium, Firefox and WebKit.
   README's engine table; on macOS WebKit, `createImageBitmap` mishandles
   `premultiplyAlpha: 'none'`, so the HEIC and canvas decoders no longer ask
   for it.
+- Dependencies: Playwright 1.65 (Firefox 159), Vite 8.4 and Vitest 5.1.
+  Firefox 159 opens a downloaded WebP, AVIF or JPEG XL file in a new tab
+  after saving it; the end-to-end Firefox project turns that off so the
+  download is still observed. Recorded in the README's engine table.
 - Fix: on a lossy target, the live preview's "Show changed pixels" row no
   longer pushes Convert down when the preview lands. A press that straddled
   that shift released beside the button, so nothing converted. The preview
