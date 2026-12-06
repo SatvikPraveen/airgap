@@ -1,7 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
 
+/**
+ * Firefox 159 (Playwright 1.65) saves a downloaded WebP, AVIF or JPEG XL file and then opens
+ * it in a new tab, because it can display those types itself. Playwright then reports a new
+ * page and no `download` event. With no types registered as viewable internally the file is
+ * only saved, as for PNG and JPEG, and the event fires.
+ */
+const FIREFOX = { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'browser.download.viewableInternally.enabledTypes': '' } } };
+
 /** Engines: AIRGAP_BROWSERS=chromium,firefox,webkit (default chromium). */
-const ENGINES = { chromium: devices['Desktop Chrome'], firefox: devices['Desktop Firefox'], webkit: devices['Desktop Safari'], chrome: { ...devices['Desktop Chrome'], channel: 'chrome' } } as const;
+const ENGINES = { chromium: devices['Desktop Chrome'], firefox: FIREFOX, webkit: devices['Desktop Safari'], chrome: { ...devices['Desktop Chrome'], channel: 'chrome' } } as const;
 const BROWSERS = (process.env['AIRGAP_BROWSERS'] ?? 'chromium').split(',').map((b) => b.trim()).filter((b): b is keyof typeof ENGINES => b in ENGINES);
 
 /**
