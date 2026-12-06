@@ -50,6 +50,11 @@
     "pako": "^3.0.3",
     "utif": "^3.1.0"
   },
+  "overrides": {
+    "tape": {
+      "glob": "^14.0.6"
+    }
+  },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
