@@ -432,6 +432,7 @@ all three. Where an engine differs, the difference is measured, pinned in
 | WebKit 27.2 on macOS (Playwright 1.64) | `createImageBitmap` with `premultiplyAlpha: 'none'` divides semi-transparent colour by alpha a second time | Airgap leaves `premultiplyAlpha` at its default (the canvas stores premultiplied colour either way), so HEIC and the canvas fallback decode correctly |
 | WebKit 27.2 (Playwright 1.64) | every `<select>` raises a `style-src-attr` CSP report for the engine's own rendering, with no page code involved | nothing (the e2e CSP recorder sets aside exactly that report, in WebKit only; a positive control shows a page-set style attribute is still caught) |
 | WebKit 27.2 on Linux | `ImageDecoder` frames carry colour that is already premultiplied, whatever `premultiplyAlpha` asks for | nothing (Airgap does not decode through `ImageDecoder`; the APNG cross-check compares against premultiplied colour there) |
+| Firefox 159 (Playwright 1.65) | after saving a downloaded WebP, AVIF or JPEG XL file it opens the saved file in a new tab, and Playwright then reports no `download` event | nothing (the file is saved either way; the e2e Firefox project clears `browser.download.viewableInternally.enabledTypes` so the download event fires) |
 | Firefox | worker imports are checked against `worker-src` | the CSP allows `'self'` there (see above) |
 
 WebKit is not one target: the Linux port that CI runs uses libjpeg-turbo,
