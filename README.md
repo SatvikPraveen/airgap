@@ -884,3 +884,7 @@ directory, and published with the app at `licenses.html`. `npm run
 check:notices` fails the build if a bundled dependency goes unlisted.
 
 This software is based in part on the work of the Independent JPEG Group.
+
+---
+
+If this was useful, a star helps others find it.
